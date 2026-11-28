@@ -542,11 +542,9 @@ final class SuggestionStripLayoutHelper {
 
     /** SovereignBoard: shrink each word's text so it fits its slot. Call when text, "+" or the bin icon change. */
     public void refitSovereignWords() {
-        if (mSovereignRowB == null || mWordViews.get(1).getParent() != mSovereignRowB) return;
-        final TextView wordA = mWordViews.get(0);
+        if (mSovereignRowB == null || mWordViews.get(0).getParent() != mSovereignRowB) return;
+        final TextView wordA = mWordViews.get(0); // its view already stops where the "+" place begins
         fitSovereignWord(wordA, wordA.getWidth());
-        final TextView wordB = mWordViews.get(1); // its view already stops where the "+" place begins
-        fitSovereignWord(wordB, wordB.getWidth());
     }
 
     private void fitSovereignWord(final TextView view, final int outerWidth) {
@@ -622,40 +620,30 @@ final class SuggestionStripLayoutHelper {
         mMoreSuggestionsWords = buildMoreSuggestionsWords(suggestedWords, 0, shown);
         mMoreSuggestionsAvailable = !mMoreSuggestionsWords.isEmpty();
 
+        // SovereignBoard: ONE word (his ask, 28 Nov 2026: "make one word suggestion. In space to left of life preserver"):
+        //  word A takes the whole space left of the pinned keys, "+" at its right end. Word B and the emoji are not drawn;
+        //  they wait in the long-press panel with the rest.
+        shown.clear();
+        if (indexA >= 0) shown.add(indexA);
+        mMoreSuggestionsWords = buildMoreSuggestionsWords(suggestedWords, 0, shown);
+        mMoreSuggestionsAvailable = !mMoreSuggestionsWords.isEmpty();
         setupSovereignWord(context, wordA, suggestedWords, indexA, mMoreSuggestionsAvailable);
-        setupSovereignWord(context, wordB, suggestedWords, indexB, false);
-        final String emoji = emojiIndex >= 0 ? suggestedWords.getWord(emojiIndex) : null;
-        mSovereignEmojiView.setText(emoji);
-        // the whole suggestion, so a tap goes through the normal pick and replaces the word being typed
-        mSovereignEmojiView.setTag(emojiIndex >= 0 ? suggestedWords.getInfo(emojiIndex) : null);
-        mSovereignEmojiView.setContentDescription(emoji != null ? emoji
-                : context.getResources().getString(R.string.spoken_empty_suggestion));
-        mSovereignEmojiView.setEnabled(emoji != null
-                || AccessibilityUtils.Companion.getInstance().isTouchExplorationEnabled());
-
-        // fixed layout: A | B + | emoji — always all three, empty or not, no dividers
-        stripView.addView(wordA);
-        setLayoutWeight(wordA, 1.0f, ViewGroup.LayoutParams.MATCH_PARENT);
+        setupSovereignWord(context, wordB, suggestedWords, -1, false);
+        mSovereignEmojiView.setText(null);
+        mSovereignEmojiView.setTag(null);
         mSovereignRowB.removeAllViews();
-        mSovereignRowB.addView(wordB);
-        final ViewGroup.LayoutParams lpB = wordB.getLayoutParams();
-        if (lpB instanceof final LinearLayout.LayoutParams llpB) { // SovereignBoard: word B takes the slot up to the "+" place
-            llpB.weight = 1f;
-            llpB.width = 0;
-            llpB.height = ViewGroup.LayoutParams.MATCH_PARENT;
+        mSovereignRowB.addView(wordA);
+        final ViewGroup.LayoutParams lpA = wordA.getLayoutParams();
+        if (lpA instanceof final LinearLayout.LayoutParams llpA) { // the word takes the slot up to the "+" place
+            llpA.weight = 1f;
+            llpA.width = 0;
+            llpA.height = ViewGroup.LayoutParams.MATCH_PARENT;
         }
         mSovereignRowB.addView(mSovereignAddWordView);
         stripView.addView(mSovereignRowB);
         setLayoutWeight(mSovereignRowB, 1.0f, ViewGroup.LayoutParams.MATCH_PARENT);
-        stripView.addView(mSovereignEmojiView);
-        final ViewGroup.LayoutParams lp = mSovereignEmojiView.getLayoutParams();
-        if (lp instanceof final LinearLayout.LayoutParams llp) {
-            llp.weight = 0f;
-            llp.width = mSovereignEmojiSlotWidth;
-            llp.height = ViewGroup.LayoutParams.MATCH_PARENT;
-        }
         refitSovereignWords();
-        return Math.max(indexA, indexB) + 1;
+        return indexA + 1;
     }
 
     private void setupSovereignWord(final Context context, final TextView wordView,
