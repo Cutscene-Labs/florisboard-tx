@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // SovereignBoard: a swipe down on (or a long-press of) the pinned clipboard key opens a small bubble with
-// the two hotkeys picked in settings, then fact check (red).
+// the two hotkeys picked in settings, the life raft (last dictation), then fact check (red).
 package helium314.keyboard.tx
 
 import android.content.Context
@@ -134,7 +134,7 @@ object SovereignClipboardPopup {
             }
         }
         val popup = PopupWindow(row, LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, false)
-        for (key in listOf(first(prefs), second(prefs), ToolbarKey.FACT_CHECK)) {
+        for (key in listOf(first(prefs), second(prefs), ToolbarKey.LIFE_RAFT, ToolbarKey.FACT_CHECK)) {
             val tint = if (key == ToolbarKey.FACT_CHECK) SovereignTheme.ENTER else SovereignTheme.hotkeyColor(prefs)
             val button = ImageButton(context, null, R.attr.suggestionWordStyle).apply {
                 scaleType = ImageView.ScaleType.CENTER

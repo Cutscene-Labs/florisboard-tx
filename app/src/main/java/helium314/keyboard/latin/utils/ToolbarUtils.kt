@@ -146,9 +146,9 @@ val defaultToolbarPref by lazy {
             others.joinToString(Separators.ENTRY) { it.name + Separators.KV + false }
 }
 
-// SovereignBoard: the life raft (last dictation), clipboard history, ✨, then the mic (at the far right edge)
-//  pinned in the suggestion strip, next to the word suggestions (fact check lives in the clipboard key's bubble)
-private val sovereignPinned = listOf(LIFE_RAFT, CLIPBOARD, AI_CLEANUP, VOICE)
+// SovereignBoard: clipboard history, ✨, then the mic (at the far right edge) pinned in the suggestion strip,
+//  next to the word suggestions (the life raft and fact check live in the clipboard key's bubble)
+private val sovereignPinned = listOf(CLIPBOARD, AI_CLEANUP, VOICE)
 val defaultPinnedToolbarPref = (sovereignPinned + entries.filterNot { it == CLOSE_HISTORY || it in sovereignPinned })
     .joinToString(Separators.ENTRY) { it.name + Separators.KV + (it in sovereignPinned) }
 

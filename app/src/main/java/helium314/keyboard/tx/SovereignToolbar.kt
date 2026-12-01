@@ -51,6 +51,7 @@ object SovereignToolbar {
     private const val PREF_FACT_CHECK_MIGRATED = "sovereign_pinned_fact_check_v1"
     private const val PREF_FACT_CHECK_UNPINNED = "sovereign_pinned_no_fact_check_v1"
     private const val PREF_LIFE_RAFT_MIGRATED = "sovereign_pinned_life_raft_v1"
+    private const val PREF_LIFE_RAFT_UNPINNED = "sovereign_pinned_no_life_raft_v1"
     /** The strip's own background for each key, put back when ✨ leaves its undo state. */
     private val plainBackground = WeakHashMap<ImageButton, Drawable?>()
 
@@ -280,6 +281,24 @@ object SovereignToolbar {
                 putString(Settings.PREF_PINNED_TOOLBAR_KEYS, entries.joinToString(Separators.ENTRY))
             }
             putBoolean(PREF_LIFE_RAFT_MIGRATED, true)
+        }
+    }
+
+    /**
+     * One-time change, for existing installs: take the life raft key out of the strip (clipboard, ✨, mic);
+     * the life raft now sits in the clipboard bubble. Fresh installs get this from the default pinned list.
+     */
+    fun migrateUnpinLifeRaft(prefs: SharedPreferences) {
+        if (prefs.getBoolean(PREF_LIFE_RAFT_UNPINNED, false)) return
+        prefs.edit {
+            prefs.getString(Settings.PREF_PINNED_TOOLBAR_KEYS, null)?.let { saved ->
+                val ours = ToolbarKey.LIFE_RAFT.name + Separators.KV
+                val entries = saved.split(Separators.ENTRY).filter { it.isNotEmpty() }
+                    .filterNot { it.startsWith(ours) }.toMutableList()
+                entries.add(ours + "false") // unpinned keys go after the pinned ones
+                putString(Settings.PREF_PINNED_TOOLBAR_KEYS, entries.joinToString(Separators.ENTRY))
+            }
+            putBoolean(PREF_LIFE_RAFT_UNPINNED, true)
         }
     }
 
